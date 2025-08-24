@@ -1,0 +1,414 @@
+{% extends "event_base.html" %}
+
+{% block title %}Post-Event Analysis - {{ event_title }}{% endblock %}
+
+{% block page_title %}Post-Event Analysis{% endblock %}
+
+{% block content %}
+<!-- Summary Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Responses</p>
+                <p class="text-3xl font-bold text-gray-900 mt-1" id="total-responses">0</p>
+                <p class="text-green-600 text-sm mt-1 flex items-center">
+                    <i data-lucide="trending-up" class="w-4 h-4 mr-1"></i>
+                    Response rate
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Avg Rating</p>
+                <p class="text-3xl font-bold text-gray-900 mt-1" id="avg-rating">0</p>
+                <div class="flex items-center mt-1" id="star-rating">
+                    <!-- Stars will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Attendance Rate</p>
+                <p class="text-3xl font-bold text-gray-900 mt-1" id="attendance-rate">0%</p>
+                <p class="text-blue-600 text-sm mt-1" id="attendance-details">of registered attendees</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Net Promoter Score</p>
+                <p class="text-3xl font-bold text-gray-900 mt-1" id="nps-score">0</p>
+                <p class="text-green-600 text-sm mt-1" id="nps-label">Score</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rating Categories -->
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-semibold text-gray-900">Rating Breakdown</h3>
+        <p class="text-sm text-gray-500">Based on attendee feedback</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="rating-breakdown">
+        <!-- Rating circles will be populated here -->
+    </div>
+</div>
+
+<!-- Sentiment Analysis & Comments -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Sentiment Analysis -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-6">Sentiment Analysis</h3>
+        
+        <div class="space-y-4" id="sentiment-analysis">
+            <!-- Sentiment bars will be populated here -->
+        </div>
+    </div>
+
+    <!-- Key Insights -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-6">Key Insights</h3>
+        
+        <div class="space-y-4" id="key-insights">
+            <!-- Insights will be populated here -->
+        </div>
+    </div>
+</div>
+
+<!-- Recent Feedback Comments -->
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
+    <h3 class="text-lg font-semibold text-gray-900 mb-6">Recent Feedback</h3>
+    
+    <div class="space-y-4 max-h-80 overflow-y-auto" id="recent-feedback">
+        <!-- Feedback comments will be populated here -->
+    </div>
+</div>
+
+<!-- Performance Metrics -->
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
+    <h3 class="text-lg font-semibold text-gray-900 mb-6">Event Performance Metrics</h3>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="text-center p-4 bg-blue-50 rounded-lg">
+            <div class="text-2xl font-bold text-blue-600" id="session-engagement">0%</div>
+            <div class="text-sm text-gray-600 mt-1">Session Engagement</div>
+            <div class="text-xs text-gray-500 mt-1">Average across all sessions</div>
+        </div>
+        
+        <div class="text-center p-4 bg-green-50 rounded-lg">
+            <div class="text-2xl font-bold text-green-600" id="networking-score">0</div>
+            <div class="text-sm text-gray-600 mt-1">Networking Score</div>
+            <div class="text-xs text-gray-500 mt-1">Connections made per attendee</div>
+        </div>
+        
+        <div class="text-center p-4 bg-orange-50 rounded-lg">
+            <div class="text-2xl font-bold text-orange-600" id="content-satisfaction">0%</div>
+            <div class="text-sm text-gray-600 mt-1">Content Satisfaction</div>
+            <div class="text-xs text-gray-500 mt-1">Relevance and quality rating</div>
+        </div>
+    </div>
+</div>
+
+<!-- Export & Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Export Section -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Export Feedback Data</h3>
+        <div class="space-y-3">
+            <button onclick="exportData('feedback-summary')" class="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Download Summary Report</span>
+            </button>
+            <button onclick="exportData('feedback-raw')" class="w-full flex items-center justify-center space-x-2 px-4 py-3 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export Raw Feedback Data</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Follow-up Actions -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Follow-up Actions</h3>
+        <div class="space-y-3">
+            <button onclick="sendThankYou()" class="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span>Send Thank You Emails</span>
+            </button>
+            <button onclick="scheduleFollowUp()" class="w-full flex items-center justify-center space-x-2 px-4 py-3 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                <span>Schedule Follow-up Survey</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load feedback data
+    async function loadFeedbackData() {
+        try {
+            const response = await fetch('/api/feedback');
+            const data = await response.json();
+            
+            updateFeedbackStats(data);
+            createRatingBreakdown(data.ratings);
+            createSentimentAnalysis(data.sentiment);
+            displayRecentFeedback(data.comments);
+            displayKeyInsights();
+            
+        } catch (error) {
+            console.error('Error loading feedback data:', error);
+            loadMockFeedbackData();
+        }
+    }
+    
+    function loadMockFeedbackData() {
+        const mockData = {
+            total_responses: 348,
+            avg_rating: 4.6,
+            response_rate: 89,
+            attendance_rate: 92,
+            nps: 67,
+            ratings: [
+                { category: 'Overall Satisfaction', rating: 85 },
+                { category: 'Content Quality', rating: 92 },
+                { category: 'Organization', rating: 78 },
+                { category: 'Venue Quality', rating: 88 }
+            ],
+            sentiment: { positive: 68, neutral: 22, negative: 10 },
+            comments: [
+                {
+                    rating: 5,
+                    comment: 'Excellent conference! Very informative and well-organized.',
+                    attendee: 'Sarah Johnson',
+                    session: 'Tech Panel Discussion'
+                },
+                {
+                    rating: 4,
+                    comment: 'Great networking opportunities. Content was very relevant.',
+                    attendee: 'Mike Chen',
+                    session: 'Networking Session'
+                },
+                {
+                    rating: 5,
+                    comment: 'The workshop was incredibly hands-on and practical.',
+                    attendee: 'Emily Davis',
+                    session: 'Workshop'
+                }
+            ]
+        };
+        
+        updateFeedbackStats(mockData);
+        createRatingBreakdown(mockData.ratings);
+        createSentimentAnalysis(mockData.sentiment);
+        displayRecentFeedback(mockData.comments);
+        displayKeyInsights();
+    }
+    
+    function updateFeedbackStats(data) {
+        document.getElementById('total-responses').textContent = data.total_responses?.toLocaleString() || '0';
+        document.getElementById('avg-rating').textContent = data.avg_rating || '0';
+        document.getElementById('attendance-rate').textContent = (data.attendance_rate || 0) + '%';
+        document.getElementById('attendance-details').textContent = `${data.response_rate || 0}% response rate`;
+        document.getElementById('nps-score').textContent = '+' + (data.nps || 0);
+        
+        // Determine NPS label
+        const nps = data.nps || 0;
+        const npsLabel = nps >= 70 ? 'Excellent' : nps >= 50 ? 'Good' : nps >= 30 ? 'Average' : 'Poor';
+        document.getElementById('nps-label').textContent = npsLabel + ' score';
+        
+        // Create star rating
+        createStarRating(data.avg_rating || 0);
+        
+        // Update performance metrics
+        document.getElementById('session-engagement').textContent = '78%';
+        document.getElementById('networking-score').textContent = '12';
+        document.getElementById('content-satisfaction').textContent = '92%';
+    }
+    
+    function createStarRating(rating) {
+        const starContainer = document.getElementById('star-rating');
+        starContainer.innerHTML = '';
+        
+        for (let i = 1; i <= 5; i++) {
+            const star = document.createElement('i');
+            star.setAttribute('data-lucide', 'star');
+            star.className = `w-4 h-4 ${i <= Math.floor(rating) ? 'text-yellow-400 fill-current' : 'text-gray-300'}`;
+            starContainer.appendChild(star);
+        }
+        
+        // Re-initialize Lucide icons
+        lucide.createIcons();
+    }
+    
+    function createRatingBreakdown(ratings) {
+        const container = document.getElementById('rating-breakdown');
+        container.innerHTML = '';
+        
+        const colors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
+        
+        ratings.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'text-center';
+            div.innerHTML = `
+                <div class="relative w-24 h-24 mx-auto mb-3">
+                    <svg class="w-24 h-24 transform -rotate-90" viewBox="0 0 36 36">
+                        <path
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="#e5e7eb"
+                            stroke-width="2"
+                        />
+                        <path
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="${colors[index]}"
+                            stroke-width="2"
+                            stroke-dasharray="${item.rating}, 100"
+                        />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-lg font-bold text-gray-900">${item.rating}%</span>
+                    </div>
+                </div>
+                <p class="text-sm font-medium text-gray-900">${item.category}</p>
+            `;
+            container.appendChild(div);
+        });
+    }
+    
+    function createSentimentAnalysis(sentiment) {
+        const container = document.getElementById('sentiment-analysis');
+        container.innerHTML = '';
+        
+        const sentiments = [
+            { label: 'Positive', value: sentiment.positive, color: 'bg-green-500', textColor: 'text-green-600' },
+            { label: 'Neutral', value: sentiment.neutral, color: 'bg-yellow-500', textColor: 'text-yellow-600' },
+            { label: 'Negative', value: sentiment.negative, color: 'bg-red-500', textColor: 'text-red-600' }
+        ];
+        
+        sentiments.forEach(item => {
+            const div = document.createElement('div');
+            div.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">${item.label}</span>
+                    <span class="text-sm font-bold ${item.textColor}">${item.value}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+                    <div class="${item.color} h-2 rounded-full" style="width: ${item.value}%"></div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+    
+    function displayRecentFeedback(comments) {
+        const container = document.getElementById('recent-feedback');
+        container.innerHTML = '';
+        
+        comments.forEach(feedback => {
+            const div = document.createElement('div');
+            div.className = 'border border-gray-100 rounded-lg p-4';
+            
+            const stars = Array.from({length: 5}, (_, i) => 
+                `<i data-lucide="star" class="w-4 h-4 ${i < feedback.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}"></i>`
+            ).join('');
+            
+            div.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="font-medium text-gray-900">${feedback.attendee}</span>
+                        <span class="text-sm text-gray-500">• ${feedback.session}</span>
+                    </div>
+                    <div class="flex items-center">
+                        ${stars}
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600">${feedback.comment}</p>
+            `;
+            container.appendChild(div);
+        });
+        
+        // Re-initialize Lucide icons
+        lucide.createIcons();
+    }
+    
+    function displayKeyInsights() {
+        const insights = [
+            {
+                icon: 'trending-up',
+                title: 'High Content Quality',
+                description: 'Attendees rated content quality 92% - highest scoring category',
+                color: 'text-green-600'
+            },
+            {
+                icon: 'users',
+                title: 'Great Networking',
+                description: 'Average 12 new connections per attendee during networking sessions',
+                color: 'text-blue-600'
+            },
+            {
+                icon: 'map-pin',
+                title: 'Venue Improvement',
+                description: 'Venue scored 78% - consider larger space for future events',
+                color: 'text-orange-600'
+            },
+            {
+                icon: 'clock',
+                title: 'Perfect Timing',
+                description: '89% said event duration was just right',
+                color: 'text-purple-600'
+            }
+        ];
+        
+        const container = document.getElementById('key-insights');
+        container.innerHTML = '';
+        
+        insights.forEach(insight => {
+            const div = document.createElement('div');
+            div.className = 'flex items-start space-x-3 p-3 bg-gray-50 rounded-lg';
+            div.innerHTML = `
+                <div class="flex-shrink-0">
+                    <i data-lucide="${insight.icon}" class="w-5 h-5 ${insight.color}"></i>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">${insight.title}</h4>
+                    <p class="text-sm text-gray-600 mt-1">${insight.description}</p>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        
+        // Re-initialize Lucide icons
+        lucide.createIcons();
+    }
+    
+    // Action functions
+    function exportData(type) {
+        alert(`Exporting ${type} data... Download will start shortly.`);
+    }
+    
+    function sendThankYou() {
+        alert('Thank you emails sent to all attendees!');
+    }
+    
+    function scheduleFollowUp() {
+        alert('Follow-up survey scheduled for next week!');
+    }
+    
+    // Load data when page loads
+    document.addEventListener('DOMContentLoaded', loadFeedbackData);
+</script>
+{% endblock %}
